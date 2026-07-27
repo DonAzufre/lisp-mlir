@@ -4,6 +4,8 @@ target_link_libraries(schemec PRIVATE
   SchemeSupport
   SchemeSchemeCore
   SchemeCPS
+  SchemeReader
+  SchemeAST
   MLIRIR
   MLIRSupport
 )

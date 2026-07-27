@@ -56,6 +56,8 @@ enable_testing()
 
 add_subdirectory(lib/Dialect/SchemeCore)
 add_subdirectory(lib/Dialect/CPS)
+add_subdirectory(lib/Reader)
+add_subdirectory(lib/AST)
 add_subdirectory(lib/Support)
 add_subdirectory(tools/schemec)
 add_subdirectory(test)

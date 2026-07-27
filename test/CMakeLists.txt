@@ -7,23 +7,34 @@ FetchContent_Declare(
   GIT_REPOSITORY https://github.com/google/googletest.git
   GIT_TAG        v1.15.2
 )
-# Prevent gtest from installing itself
 set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
-# ---------------------------------------------------------------------------
-# Dialect registration test
-# ---------------------------------------------------------------------------
-add_executable(dialect_registration_test
-  Support/dialect_registration_test.cpp
-)
-
-target_link_libraries(dialect_registration_test PRIVATE
-  GTest::gtest_main
-  SchemeSupport
-)
-
-# Register with CTest
 include(GoogleTest)
-gtest_discover_tests(dialect_registration_test)
+
+# Test targets need exceptions (gtest uses them internally)
+function(add_scheme_test name)
+  add_executable(${name} ${ARGN})
+  target_link_libraries(${name} PRIVATE GTest::gtest_main)
+  target_compile_options(${name} PRIVATE -fexceptions)
+  gtest_discover_tests(${name})
+endfunction()
+
+# ---------------------------------------------------------------------------
+# Dialect registration test (M0)
+# ---------------------------------------------------------------------------
+add_scheme_test(dialect_registration_test Support/dialect_registration_test.cpp)
+target_link_libraries(dialect_registration_test PRIVATE SchemeSupport)
+
+# ---------------------------------------------------------------------------
+# Tokenizer tests (M1)
+# ---------------------------------------------------------------------------
+add_scheme_test(tokenizer_test Reader/tokenizer_test.cpp)
+target_link_libraries(tokenizer_test PRIVATE SchemeReader)
+
+# ---------------------------------------------------------------------------
+# Reader tests (M1)
+# ---------------------------------------------------------------------------
+add_scheme_test(reader_test Reader/reader_test.cpp)
+target_link_libraries(reader_test PRIVATE SchemeAST)
