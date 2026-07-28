@@ -13,7 +13,13 @@ namespace scheme::ast {
         } else if constexpr (std::same_as<T, std::int64_t>) {
           return std::to_string(v);
         } else if constexpr (std::same_as<T, double>) {
-          return std::format("{}", v);
+          auto s = std::format("{}", v);
+          if (s.find('.') == std::string::npos &&
+              s.find('e') == std::string::npos &&
+              s.find('E') == std::string::npos) {
+            s += ".0";
+          }
+          return s;
         } else if constexpr (std::same_as<T, char32_t>) {
           if (v == U' ') return "#\\space";
           if (v == U'\n') return "#\\newline";

@@ -13,6 +13,7 @@ enum class TokenKind : uint8_t {
   VecLParen,  // #(
   Dot,        // .
   Quote,      // '
+  DatumComment, // #;
   Boolean,    // #t, #f
   Integer,    // decimal integer
   Float,      // decimal float

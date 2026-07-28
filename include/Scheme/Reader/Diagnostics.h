@@ -1,6 +1,5 @@
 #pragma once
 
-#include <format>
 #include <llvm/Support/raw_ostream.h>
 #include <string>
 #include <vector>
@@ -22,8 +21,7 @@ class DiagnosticsEngine {
 
 public:
   void report(DiagLevel level, SourceLocation loc, std::string msg) {
-    diags.push_back({level, loc, std::format("{}:{}: {}", loc.line, loc.column,
-                                             std::move(msg))});
+    diags.push_back({level, loc, std::move(msg)});
   }
 
   void error(SourceLocation loc, std::string msg) {

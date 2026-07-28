@@ -165,10 +165,12 @@ TEST(TokenizerTest, LineComment) {
 }
 
 TEST(TokenizerTest, DatumComment) {
+  // #; now produces a DatumComment token; the datum reader handles skipping
   auto t = tokenize("#;42 #t");
-  ASSERT_EQ(t.size(), 1u);
-  EXPECT_TRUE(t[0].is(scheme::TokenKind::Boolean));
-  EXPECT_EQ(t[0].spelling, "#t");
+  ASSERT_EQ(t.size(), 3u);
+  EXPECT_TRUE(t[0].is(scheme::TokenKind::DatumComment));
+  EXPECT_TRUE(t[1].is(scheme::TokenKind::Integer));
+  EXPECT_TRUE(t[2].is(scheme::TokenKind::Boolean));
 }
 
 TEST(TokenizerTest, WhitespaceMixed) {

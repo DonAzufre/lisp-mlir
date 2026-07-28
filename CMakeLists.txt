@@ -19,26 +19,22 @@ include("${LLVM_CMAKE_DIR}/AddLLVM.cmake")
 include(TableGen)
 
 # ---------------------------------------------------------------------------
-# C++26 — use the newest standard the toolchain supports
+# C++20 — required for std::format and concepts
 # ---------------------------------------------------------------------------
-set(CMAKE_CXX_STANDARD 26)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 # ---------------------------------------------------------------------------
 # Compile options — match LLVM's flags where necessary
 # ---------------------------------------------------------------------------
-add_compile_options(-Wall -Wextra -g)
+add_compile_options(-Wall -Wextra)
 add_compile_definitions(
   _GNU_SOURCE
   __STDC_CONSTANT_MACROS
   __STDC_FORMAT_MACROS
   __STDC_LIMIT_MACROS
 )
-
-if(NOT CMAKE_BUILD_TYPE MATCHES Debug)
-  add_compile_options(-O2)
-endif()
 
 # LLVM is built without RTTI / exceptions; our dialect code must match
 add_compile_options(-fno-rtti -fno-exceptions)

@@ -7,13 +7,11 @@
 #include <variant>
 #include <vector>
 
+#include <Scheme/AST/Datum.h>
 #include <Scheme/Reader/SourceLocation.h>
 
 namespace scheme::ast {
 
-// ---------------------------------------------------------------------------
-// Forward declarations — all node types must be complete before ASTNode below
-// ---------------------------------------------------------------------------
 struct LiteralExpr;
 struct VariableExpr;
 struct QuoteExpr;
@@ -25,20 +23,18 @@ struct DefineExpr;
 struct CallExpr;
 struct VectorExpr;
 
-// Recursive AST reference — boxed to break circularity
 using ASTNodePtr = std::unique_ptr<struct ASTNode>;
 
 // ---------------------------------------------------------------------------
 // Literal value types
 // ---------------------------------------------------------------------------
-
 using LiteralValue = std::variant<bool, std::string, std::int64_t, double,
                                   char32_t, std::monostate>;
 
 [[nodiscard]] auto literalToString(LiteralValue const &val) -> std::string;
 
 // ---------------------------------------------------------------------------
-// All AST node types (must be complete before ASTNode variant below)
+// AST node types
 // ---------------------------------------------------------------------------
 
 struct LiteralExpr {
@@ -53,14 +49,13 @@ struct VariableExpr {
 
 struct QuoteExpr {
   SourceLocation loc;
-  ASTNodePtr datum; // boxed recursive ref
+  datum::DatumPtr datum; // raw datum, not an expression
 };
 
 struct LambdaExpr {
   SourceLocation loc;
-  std::vector<std::string> params;
-  bool variadic = false;
-  std::string restParam;
+  std::vector<std::string> fixedParams;
+  std::optional<std::string> restParam; // variadic or dotted rest
   std::vector<ASTNodePtr> body;
 };
 
@@ -73,7 +68,7 @@ struct IfExpr {
 
 struct BeginExpr {
   SourceLocation loc;
-  std::vector<ASTNodePtr> exprs;
+  std::vector<ASTNodePtr> exprs; // empty = unspecified
 };
 
 struct SetExpr {
@@ -85,7 +80,7 @@ struct SetExpr {
 struct DefineExpr {
   SourceLocation loc;
   std::string name;
-  std::optional<std::vector<std::string>> params;
+  std::optional<std::vector<std::string>> params; // function form
   ASTNodePtr value;
 };
 
@@ -103,21 +98,17 @@ struct VectorExpr {
 // ---------------------------------------------------------------------------
 // ASTNode — the tagged union
 // ---------------------------------------------------------------------------
-
 struct ASTNode {
   std::variant<LiteralExpr, VariableExpr, QuoteExpr, LambdaExpr, IfExpr,
                BeginExpr, SetExpr, DefineExpr, CallExpr, VectorExpr>
       node;
 
-  // Construct from any node type that the variant can hold
-  // (prevents implicit conversion from non-node types like std::vector)
   template <typename T>
     requires std::constructible_from<decltype(node), T>
   /*implicit*/ ASTNode(T &&val) : node(std::forward<T>(val)) {}
 
   ASTNode() = default;
 
-  // Visitor
   template <typename Visitor> decltype(auto) visit(Visitor &&v) {
     return std::visit(std::forward<Visitor>(v), node);
   }
@@ -137,9 +128,8 @@ struct ASTNode {
 };
 
 // ---------------------------------------------------------------------------
-// Convenience helpers
+// Helpers
 // ---------------------------------------------------------------------------
-
 [[nodiscard]] inline auto makeNodePtr(auto &&...args) -> ASTNodePtr {
   return std::make_unique<ASTNode>(std::forward<decltype(args)>(args)...);
 }

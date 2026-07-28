@@ -1,4 +1,7 @@
 #include <Scheme/AST/ASTPrinter.h>
+#include <Scheme/AST/Datum.h>
+#include <format>
+#include <llvm/Support/raw_ostream.h>
 
 namespace scheme::ast {
 
@@ -30,26 +33,22 @@ void ASTPrinter::printVariable(VariableExpr const &var) { os << var.name; }
 
 void ASTPrinter::printQuote(QuoteExpr const &q) {
   os << "'";
-  if (q.datum) printNode(*q.datum);
+  if (q.datum) datum::printDatum(*q.datum, os);
 }
 
 void ASTPrinter::printLambda(LambdaExpr const &lam) {
   os << "(lambda ";
-  if (lam.variadic) {
-    os << lam.params[0];
-  } else if (!lam.restParam.empty()) {
-    os << "(";
-    for (std::size_t i = 0; i < lam.params.size(); ++i) {
-      if (i > 0) os << " ";
-      os << lam.params[i];
-    }
-    os << " . " << lam.restParam << ")";
+  if (lam.restParam.has_value() && lam.fixedParams.empty()) {
+    // (lambda args body...)
+    os << *lam.restParam;
   } else {
     os << "(";
-    for (std::size_t i = 0; i < lam.params.size(); ++i) {
+    for (std::size_t i = 0; i < lam.fixedParams.size(); ++i) {
       if (i > 0) os << " ";
-      os << lam.params[i];
+      os << lam.fixedParams[i];
     }
+    if (lam.restParam.has_value())
+      os << " . " << *lam.restParam;
     os << ")";
   }
   for (auto const &b : lam.body)
@@ -58,10 +57,9 @@ void ASTPrinter::printLambda(LambdaExpr const &lam) {
 }
 
 void ASTPrinter::printIf(IfExpr const &ifExpr) {
-  os << "(if ";
-  if (ifExpr.test) printNode(*ifExpr.test);
-  os << " ";
-  if (ifExpr.consequent) printNode(*ifExpr.consequent);
+  os << "(if";
+  if (ifExpr.test) { os << " "; printNode(*ifExpr.test); }
+  if (ifExpr.consequent) { os << " "; printNode(*ifExpr.consequent); }
   if (ifExpr.alternate) { os << " "; printNode(*ifExpr.alternate); }
   os << ")";
 }
@@ -109,10 +107,6 @@ void ASTPrinter::printVector(VectorExpr const &vec) {
   }
   os << ")";
 }
-
-// ---------------------------------------------------------------------------
-// Top-level
-// ---------------------------------------------------------------------------
 
 void ASTPrinter::print(llvm::ArrayRef<ASTNode> nodes) {
   for (auto const &n : nodes) {

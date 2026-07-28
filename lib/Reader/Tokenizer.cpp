@@ -11,7 +11,7 @@ namespace scheme {
 auto toString(TokenKind kind) -> llvm::StringRef {
   constexpr llvm::StringLiteral names[] = {"(",  ")",    "#(", ".",    "'",
                                            "#t/#f", "int", "float", "char",
-                                           "string", "id", "<eof>"};
+                                           "string", "id", "#;", "<eof>"};
   return names[static_cast<int>(kind)];
 }
 
@@ -287,7 +287,8 @@ auto Tokenizer::tokenize() -> std::vector<Token> {
       advance();
       if (!isEOF() && peek() == ';') {
         advance();
-        skipDatumComment();
+        tokens.push_back(makeToken(TokenKind::DatumComment, pos - 2, 2,
+                                   startLine, startCol));
       } else {
         tokens.push_back(readSharp());
       }

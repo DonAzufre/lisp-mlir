@@ -1,5 +1,6 @@
 #include <Scheme/AST/ASTPrinter.h>
-#include <Scheme/AST/ASTReader.h>
+#include <Scheme/AST/DatumReader.h>
+#include <Scheme/AST/ExprParser.h>
 #include <Scheme/Reader/Diagnostics.h>
 #include <Scheme/Reader/SourceManager.h>
 #include <Scheme/Reader/Tokenizer.h>
@@ -35,8 +36,18 @@ auto main(int argc, char **argv) -> int {
     scheme::Tokenizer tokenizer(sm->text(), diags);
     auto tokens = tokenizer.tokenize();
 
-    scheme::ast::Reader reader(tokens, diags);
-    auto ast = reader.read();
+    // Phase 1: tokens → datums
+    scheme::datum::DatumReader datumReader(tokens, diags);
+    auto datums = datumReader.readAll();
+
+    if (diags.hasErrors()) {
+      diags.print(llvm::errs());
+      return 1;
+    }
+
+    // Phase 2: datums → expression AST
+    scheme::ast::ExprParser exprParser(diags);
+    auto ast = exprParser.parseTopLevel(datums);
 
     if (diags.hasErrors()) {
       diags.print(llvm::errs());
