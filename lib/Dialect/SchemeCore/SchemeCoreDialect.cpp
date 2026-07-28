@@ -7,7 +7,7 @@
 namespace mlir::scheme {
 
 void SchemeCoreDialect::initialize() {
-  // No operations, types, or attributes registered yet (M0).
+  // No operations or types registered yet — will be added incrementally
 }
 
 } // namespace mlir::scheme

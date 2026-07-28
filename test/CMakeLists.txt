@@ -38,3 +38,9 @@ target_link_libraries(tokenizer_test PRIVATE SchemeReader)
 # ---------------------------------------------------------------------------
 add_scheme_test(reader_test Reader/reader_test.cpp)
 target_link_libraries(reader_test PRIVATE SchemeAST)
+
+# ---------------------------------------------------------------------------
+# Desugar tests (M2)
+# ---------------------------------------------------------------------------
+add_scheme_test(desugar_test Frontend/desugar_test.cpp)
+target_link_libraries(desugar_test PRIVATE SchemeFrontend SchemeAST SchemeReader)

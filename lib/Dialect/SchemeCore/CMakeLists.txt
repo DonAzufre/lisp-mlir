@@ -13,7 +13,6 @@ add_mlir_library(SchemeSchemeCore
   MLIRSupport
 )
 
-# Ensure the build directory (where generated .inc files live) is visible
 target_include_directories(SchemeSchemeCore
   PUBLIC
   ${CMAKE_CURRENT_BINARY_DIR}
